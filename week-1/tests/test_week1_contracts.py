@@ -30,10 +30,11 @@ from stubs.synth_fraud_ring import generate_synthetic_fraud_ctdg
 
 def _make_toy_stream(n: int = 200, seed: int = 42) -> TemporalStream:
     rng = np.random.default_rng(seed)
-    # Deliberately create repeated integer-second timestamps around 70% (idx 140) and 85% (idx 170)
+    # Deliberately create repeated integer-second timestamps around 70% and 85%
     t = np.sort(rng.integers(0, 50, size=n, dtype=np.int64)) * 100
-    t[138:144] = t[140]
-    t[168:174] = t[170]
+    for frac in (0.70, 0.85):
+        idx = int(frac * n)
+        t[max(0, idx - 2) : min(n, idx + 4)] = t[idx]
     src = rng.integers(0, 30, size=n, dtype=np.int64)
     dst = (src + rng.integers(1, 15, size=n, dtype=np.int64)) % 30
     msg = rng.standard_normal((n, 8)).astype(np.float32)
