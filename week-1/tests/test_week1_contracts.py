@@ -32,8 +32,10 @@ def _make_toy_stream(n: int = 200, seed: int = 42) -> TemporalStream:
     rng = np.random.default_rng(seed)
     # Deliberately create repeated integer-second timestamps around 70% (idx 140) and 85% (idx 170)
     t = np.sort(rng.integers(0, 50, size=n, dtype=np.int64)) * 100
-    t[138:144] = t[140]
-    t[168:174] = t[170]
+    idx_70 = int(0.70 * n)
+    idx_85 = int(0.85 * n)
+    t[max(0, idx_70 - 2):min(n, idx_70 + 4)] = t[idx_70]
+    t[max(0, idx_85 - 2):min(n, idx_85 + 4)] = t[idx_85]
     src = rng.integers(0, 30, size=n, dtype=np.int64)
     dst = (src + rng.integers(1, 15, size=n, dtype=np.int64)) % 30
     msg = rng.standard_normal((n, 8)).astype(np.float32)
