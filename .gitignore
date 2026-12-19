@@ -21,10 +21,21 @@ dist/
 .coverage
 
 # Datasets, checkpoints, and SQLite logs (NEVER commit raw data or weights!)
-data/
+# Generated datasets and model artifacts
+data/raw/
+data/processed/
 data_cache/
 checkpoints/
 artifacts/
+
+# Original datasets downloaded to project root
+/wikipedia.npz
+/reddit.npz
+/mooc.npz
+
+# Keep dataset manifests under version control
+!data/manifests/
+!data/manifests/*.json
 *.pt
 *.pth
 *.parquet
