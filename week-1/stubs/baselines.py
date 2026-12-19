@@ -344,7 +344,7 @@ def run_config_c_static_graphsage(
 
     criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
 
-    optimizer = torch.optim.Adam(model.parameters(),lr=1e-3,weight_decay=1e-4)
+    optimizer = torch.optim.Adam(model.parameters(),lr=3e-4,weight_decay=1e-4)
 
     def predict_validation():
         model.eval()
