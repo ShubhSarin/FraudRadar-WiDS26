@@ -1,0 +1,13 @@
+{
+  "dataset": "D3",
+  "name": "mooc",
+  "config": "C",
+  "seed": 123,
+  "test_sha256": "6f3380f3e180e7c39fa44690dbe784a2c182a43ca71e575b8677d772f7a98ff8",
+  "train_seconds": 4.228412125026807,
+  "pr_auc": 0.031100837365539674,
+  "recall_at_1pct": 0.1,
+  "pr_auc_seen": 0.021511241672688017,
+  "pr_auc_unseen": 0.06534131731387038,
+  "best_epoch": 15
+}

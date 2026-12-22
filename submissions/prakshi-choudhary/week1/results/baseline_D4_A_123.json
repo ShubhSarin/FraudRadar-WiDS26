@@ -1,0 +1,12 @@
+{
+  "dataset": "D4",
+  "name": "synthetic",
+  "config": "A",
+  "seed": 123,
+  "test_sha256": "ac749a37c4de444694f53b18cd4c8590dbacd378423e44900cb402fad9ec577f",
+  "train_seconds": 0.14521062502171844,
+  "pr_auc": 0.011641583532019682,
+  "recall_at_1pct": 0.007575757575757576,
+  "pr_auc_seen": 0.011641583532019682,
+  "pr_auc_unseen": null
+}
