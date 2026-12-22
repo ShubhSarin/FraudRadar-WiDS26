@@ -1,0 +1,12 @@
+{
+  "dataset": "D1",
+  "name": "wikipedia",
+  "config": "A",
+  "seed": 123,
+  "test_sha256": "472f60f9e3302df8113ce4854c595bfe8f01743ec56fbe01a479024da69b9a05",
+  "train_seconds": 0.5000045420019887,
+  "pr_auc": 0.0012028313561262718,
+  "recall_at_1pct": 0.0,
+  "pr_auc_seen": 0.0006198245021212925,
+  "pr_auc_unseen": 0.00316046741754584
+}

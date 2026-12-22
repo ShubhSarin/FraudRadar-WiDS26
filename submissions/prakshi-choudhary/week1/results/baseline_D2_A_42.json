@@ -1,0 +1,12 @@
+{
+  "dataset": "D2",
+  "name": "reddit",
+  "config": "A",
+  "seed": 42,
+  "test_sha256": "3327cf0f209390e843353f07e478a3229c0b4a957152ed4d48c5fd1487f96b99",
+  "train_seconds": 1.6209059169632383,
+  "pr_auc": 0.001013379328911519,
+  "recall_at_1pct": 0.024390243902439025,
+  "pr_auc_seen": 0.0009808500980616776,
+  "pr_auc_unseen": 0.0027729684106904866
+}

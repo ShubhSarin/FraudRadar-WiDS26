@@ -1,0 +1,12 @@
+{
+  "guard_results": {
+    "random_split": "Train and validation timestamps overlap.",
+    "pre_update": "Neighbor sampling includes current or future edges.",
+    "full_timeline": "Future perturbation changed past predictions.",
+    "future_perturbation": "PASS",
+    "shuffled_label_collapse": "PASS"
+  },
+  "shuffled_label_ap": 0.0014934963838841547,
+  "validation_positive_rate": 0.0011953381810937344,
+  "diagnostic_protocol": "70/15/15 splits within unlocked D1 development pool; official test excluded"
+}
