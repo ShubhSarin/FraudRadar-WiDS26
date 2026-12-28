@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 import numpy as np
+import hashlib
+import sklearn
 
 
 @dataclass
@@ -45,35 +47,45 @@ def strict_chronological_split(
     val_ratio: float = 0.15,
     test_ratio: float = 0.15,
 ) -> tuple[TemporalStream, TemporalStream, TemporalStream, dict[str, Any]]:
-    """Split `stream` into (train, val, test, manifest) with strict timestamp separation.
+    timestamps = stream.t
+    indices = np.argsort(timestamps, kind="stable")
+    sortedsrc = stream.src[indices]
+    sorteddst = stream.dst[indices]
+    sortedt = stream.t[indices]
+    sortedmsg = stream.msg[indices]
+    sortedy = stream.y[indices]
+    sortstream = TemporalStream(src= sortedsrc, dst= sorteddst, t= sortedt, msg= sortedmsg, y= sortedy)
+    l = sortstream.num_events
+    valstart = int(np.floor(l*(1-val_ratio-test_ratio)))
+    teststart = int(np.floor(l*(1-test_ratio)))
+    traint = sortedt[valstart - 1] 
+    valstart = int(np.searchsorted(sortedt, traint, side = "right"))
+    valt = sortedt[teststart - 1]
+    teststart = int(np.searchsorted(sortedt, valt, side = "right"))
+    trainStream = sortstream.slice_events(0,valstart)
+    valStream = sortstream.slice_events(valstart, teststart)
+    testStream = sortstream.slice_events(teststart, l)
 
-    Requirements:
-    1. Stable-sort `stream` by `t` if not already monotonic non-decreasing.
-    2. Compute nominal split indices at `1 - val_ratio - test_ratio` (70%) and
-       `1 - test_ratio` (85%), then snap each boundary forward so that:
-           train.t.max() < val.t.min()   AND   val.t.max() < test.t.min()
-       even when multiple interactions share the exact same integer-second timestamp!
-    3. Build and return a `manifest` dictionary containing at least:
-       - `"num_events"`: int
-       - `"val_start_idx"`: int
-       - `"test_start_idx"`: int
-       - `"t_train_max"`: int
-       - `"t_val_min"`: int
-       - `"t_val_max"`: int
-       - `"t_test_min"`: int
-       - `"test_sha256"`: str (hex SHA-256 digest over test `src`, `dst`, `t`, `y`)
-       - `"seen_train_nodes"`: set[int] or sorted list[int] of all nodes in `train`
-    """
-    raise NotImplementedError("Implement strict_chronological_split in Week 1 (Days 1-2).")
+    testsha = hashlib.sha256()
+    testsha.update(testStream.src.tobytes())
+    testsha.update(testStream.dst.tobytes())
+    testsha.update(testStream.t.tobytes())
+    testsha.update(testStream.y.tobytes())
+    seen_nodes = np.union1d(trainStream.src, trainStream.dst)
+    manifest = {"num_events": l, "val_start_idx": valstart, "test_start_idx": teststart, "t_train_max": trainStream.t.max(),"t_val_min": valStream.t.min(), "t_val_max": valStream.t.max(), "t_test_min": testStream.t.min(), "test_sha256":testsha.hexdigest(), "seen_train_nodes": set(seen_nodes.tolist())}
+    return (trainStream, valStream, testStream, manifest)
 
 
 def verify_test_manifest(test_stream: TemporalStream, manifest: dict[str, Any]) -> None:
-    """Verify `test_stream` matches `manifest['test_sha256']` and `manifest['t_test_min']`.
-
-    Raises:
-        ValueError: If `test_stream` timestamps or SHA-256 digest do not match `manifest`.
-    """
-    raise NotImplementedError("Implement verify_test_manifest in Week 1 (Days 1-2).")
+    if (test_stream.t.min() == manifest["t_test_min"]):
+        testsha = hashlib.sha256()
+        testsha.update(test_stream.src.tobytes())
+        testsha.update(test_stream.dst.tobytes())
+        testsha.update(test_stream.t.tobytes())
+        testsha.update(test_stream.y.tobytes())
+        if (manifest["test_sha256"] == testsha.hexdigest()) :
+            return
+    raise ValueError("`test_stream` timestamps or SHA-256 digest do not match `manifest`.")
 
 
 def compute_fraud_metrics(
@@ -83,17 +95,79 @@ def compute_fraud_metrics(
     dst: np.ndarray,
     seen_train_nodes: set[int],
     top_alert_frac: float = 0.01,
-) -> dict[str, float]:
-    """Compute imbalanced anomaly detection metrics without ROC-AUC theater.
+) -> dict[str, float]: 
+    y_true = np.asarray(y_true).reshape(-1)
+    y_score = np.asarray(y_score).reshape(-1)
+    src = np.asarray(src).reshape(-1)
+    dst = np.asarray(dst).reshape(-1)
 
-    Requirements:
-    - `"pr_auc"`: Overall step-wise Average Precision (`sklearn.metrics.average_precision_score`).
-      NEVER use trapezoidal `auc(recall, precision)`.
-    - `"recall_at_1pct"`: Fraction of all true positives (`y_true == 1`) captured inside the
-      highest-scoring `max(1, int(top_alert_frac * len(y_score)))` predictions.
-    - `"pr_auc_seen"`: `average_precision_score` on transductive events where BOTH `src[i]`
-      AND `dst[i]` belong to `seen_train_nodes` (`float("nan")` if 0 positives in subset).
-    - `"pr_auc_unseen"`: `average_precision_score` on inductive events where `src[i]` OR
-      `dst[i]` was NEVER seen in `seen_train_nodes` (`float("nan")` if 0 positives in subset).
-    """
-    raise NotImplementedError("Implement compute_fraud_metrics in Week 1 (Days 1-2).")
+    n = len(y_true)
+
+    if not (len(y_score) == len(src) == len(dst) == n):
+        raise ValueError("y_true, y_score, src and dst must have equal lengths.")
+
+    if n == 0:
+        raise ValueError("Cannot compute metrics on an empty dataset.")
+
+    if not np.all(np.isin(y_true, [0, 1])):
+        raise ValueError("y_true must contain only binary labels {0, 1}.")
+
+    if not np.all(np.isfinite(y_score)):
+        raise ValueError("y_score must contain only finite values.")
+
+    if not 0 < top_alert_frac <= 1:
+        raise ValueError("top_alert_frac must be in (0, 1].")
+
+    pr_auc = float(
+        sklearn.metrics.average_precision_score(y_true, y_score)
+    )
+
+    k = max(1, int(top_alert_frac * n))
+
+    top_indices = np.argsort(y_score, kind="stable")[-k:]
+
+    total_positives = np.count_nonzero(y_true == 1)
+
+    if total_positives > 0:
+        recall_at_1pct = float(
+            np.count_nonzero(y_true[top_indices] == 1)
+            / total_positives
+        )
+    else:
+        recall_at_1pct = float("nan")
+
+    seen_nodes = np.asarray(list(seen_train_nodes), dtype=np.int64)
+
+    src_seen = np.isin(src, seen_nodes)
+    dst_seen = np.isin(dst, seen_nodes)
+
+    seen_mask = src_seen & dst_seen
+    unseen_mask = ~seen_mask
+
+    y_true_seen = y_true[seen_mask]
+    y_score_seen = y_score[seen_mask]
+
+    y_true_unseen = y_true[unseen_mask]
+    y_score_unseen = y_score[unseen_mask]
+
+    def calculate_ap(
+        labels: np.ndarray,
+        scores: np.ndarray,
+    ) -> float:
+
+        if len(labels) == 0 or not np.any(labels == 1):
+            return float("nan")
+
+        return float(
+            sklearn.metrics.average_precision_score(labels, scores)
+        )
+
+    pr_auc_seen = calculate_ap(y_true_seen, y_score_seen)
+    pr_auc_unseen = calculate_ap(y_true_unseen, y_score_unseen)
+
+    return {
+        "pr_auc": pr_auc,
+        "recall_at_1pct": recall_at_1pct,
+        "pr_auc_seen": pr_auc_seen,
+        "pr_auc_unseen": pr_auc_unseen,
+    }
