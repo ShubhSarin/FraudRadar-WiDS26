@@ -77,3 +77,5 @@ Before unlocking Week 3 (`Two-Stage Pretraining & Defenses`), verify every box b
 - [ ] **`LeakageGuard` Certificate (GPU):** 4/4 invariants passed (including bit-for-bit Future-Perturbation Invariance with deterministic algorithms enabled) and 3/3 planted traps vetoed.
 - [ ] **`Config D` Validation Table (`D1–D4`, Seeds `42` & `123`):** Reports Validation `PR-AUC`, `Recall@Top-1% Alerts`, `Seen (Transductive) PR-AUC`, `Unseen (Inductive) PR-AUC`, wall-clock runtime, and peak VRAM alongside Week 1 `Configs A–C`.
 - [ ] **3 Forensic Error Analyses:** Concrete event-level diagnoses explaining *why* Vanilla TGN wins or loses against `Config B (Causal Rolling LightGBM)` (e.g., GRU gradient starvation under 99.9% negatives, cold-start inductive nodes, or burst cadence).
+
+> **Midterm Submission:** In addition to pushing your Week 2 deliverables to your repo, submit your **Week 2 Report (`week-2/REPORT.md` or `REPORT.pdf`)** with your GitHub repo link at the top—see [`ASSIGNMENT.md`](./ASSIGNMENT.md).

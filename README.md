@@ -24,8 +24,8 @@ Resources, mathematical notes, and verification tests unlock week by week after 
 | Week | Focus & Build | Deliverable Gate | Status |
 | :--- | :--- | :--- | :--- |
 | **[Week 1](./week-1/README.md)** | Chronological `70/15/15` loaders (`D1–D4`), deterministic `LeakageGuard` + 3 planted D1 traps, `Feature-Only LightGBM` (A), `Causal Rolling LightGBM + Optuna` (B), `Static GraphSAGE` (C) | 1-page D1 leakage inflation report + locked validation baseline leaderboard | **Unlocked** |
-| **[Week 2](./week-2/README.md)** | Continuous-time `TGNMemory` + `LastNeighborLoader` + `TransformerConv` pipeline with Drive/SQLite checkpointing; `Vanilla TGN` (Config D) | Verified `LeakageGuard` pass (4/4 invariants, 0/3 traps leaked) + Config D table + 3 forensic error analyses | **Unlocked** |
-| **Week 3** | Two-stage link-prediction pretraining with historical & inductive hard negatives, `Focal Loss` + time-decay (`Full TGN`, E), `Hybrid TGN + Defense` (F) | Full validation ablation (`A–F`) + PR curves + Seen (transductive) vs. Unseen (inductive) breakdown | *Unlocks Week 3* |
+| **[Week 2](./week-2/README.md)** | Continuous-time `TGNMemory` + `LastNeighborLoader` + `TransformerConv` pipeline with Drive/SQLite checkpointing; `Vanilla TGN` (Config D) | **Midterm Submission:** Verified `LeakageGuard` pass (4/4 invariants, 0/3 traps leaked) + `Configs A–D` leaderboard + 3 forensic error analyses | **Unlocked (Midterm)** |
+| **[Week 3](./week-3/README.md)** | Two-stage link-prediction pretraining with historical & inductive hard negatives, `Focal Loss` + time-decay (`Full TGN`, E), `Hybrid TGN + Defense` (F) | Full validation ablation (`A–F`) + PR curves + Seen (transductive) vs. Unseen (inductive) breakdown | **Unlocked** |
 | **Week 4** | Adversarial camouflage stress-test (edge $k$, feature $\alpha$, temporal smoothing), defense ablation, single-shot locked test evaluation, final report | Reproducible repo & Colab notebooks, 5–6 page report, 15-minute live demo on a surprise stream | *Unlocks Week 4* |
 
 ---

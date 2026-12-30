@@ -29,3 +29,9 @@
 - [ ] **Config D Validation Leaderboard:** Table across **D1–D4** (`seeds = 42, 123`) comparing **Config D (`Vanilla TGN`)** against Week 1 **`Configs A, B, C`** on `PR-AUC`, `Recall@Top-1% Alerts`, `Seen (Transductive) PR-AUC`, `Unseen (Inductive) PR-AUC`, runtime, and peak VRAM. *(Never touch the locked 15% test split.)*
 - [ ] **Checkpointing Proof:** SQLite metrics log showing at least one clean resume from a saved epoch checkpoint.
 - [ ] **3 Forensic Error Analyses (`week-2/REPORT.md` or `.pdf`):** Pick 3 concrete validation failures/disagreements between `Config D` and `Config B` and explain the mechanism (e.g., lazy GRU gradient starvation under sparse `y=1`, cold-start unseen nodes, or stale neighborhood attention).
+
+---
+
+## Midterm Submission (In Addition to Pushing Your Repo)
+
+End of Week 2 is also our **Midterm Checkpoint (50% mark)**. Alongside pushing your Week 2 code and deliverables to your repo, submit your **Week 2 Report (`week-2/REPORT.md` or `REPORT.pdf`)** for Midterm evaluation (include your GitHub repo link at the top of the report).
