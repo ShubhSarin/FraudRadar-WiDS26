@@ -1,0 +1,15 @@
+{
+    "num_events": 157474,
+    "val_start_idx": 110231,
+    "test_start_idx": 133853,
+    "t_train_max": 1862645,
+    "t_val_min": 1862652,
+    "t_val_max": 2218288,
+    "t_test_min": 2218300,
+    "test_sha256": "472f60f9e3302df8113ce4854c595bfe8f01743ec56fbe01a479024da69b9a05",
+    "dataset": "D1_Wikipedia",
+    "train_events": 110231,
+    "validation_events": 23622,
+    "test_events": 23621,
+    "seen_train_node_count": 7475
+}
